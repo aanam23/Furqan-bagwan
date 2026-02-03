@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Be My Valentine?</title>
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --secondary-pink: #ffb3c1;
+            --bg-color: #fff0f3;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation; /* Prevents zooming on fast taps */
+        }
+
+        .container {
+            background: white;
+            width: 85%;
+            max-width: 400px;
+            padding: 2.5rem 1.5rem;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 10;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-pink);
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            touch-action: none; /* Helps with mobile tracking */
+        }
+
+        #yesBtn {
+            background-color: var(--primary-pink);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #noBtn {
+            background-color: #ced4da;
+            color: #495057;
+            position: relative; /* Starts relative, becomes absolute on move */
+            transition: 0.1s ease;
+            z-index: 20;
+        }
+
+        /* Balloons */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 40px;
+            height: 55px;
+            background: var(--secondary-pink);
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-120vh) rotate(20deg); }
+        }
+
+        .success-message {
+            display: none;
+            color: var(--primary-pink);
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .heart-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: heartBeat 1.2s infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainCard">
+        <div id="quiz-ui">
+            <h1>Will you be my Valentine? ❤️</h1>
+            <div class="buttons">
+                <button id="yesBtn" onclick="celebrate()">Yes!</button>
+                <button id="noBtn" onmouseover="moveButton()" ontouchstart="moveButton()">No</button>
+            </div>
+        </div>
+        
+        <div id="success" class="success-message">
+            <span class="heart-icon">💖</span>
+            Yay! See you on the 14th!
+        </div>
+    </div>
+
+    <script>
+        // Generate Balloons
+        function createBalloons() {
+            const count = 10;
+            for(let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    balloon.style.left = Math.random() * 90 + "vw";
+                    balloon.style.backgroundColor = i % 2 === 0 ? '#ff4d6d' : '#ffb3c1';
+                    document.body.appendChild(balloon);
+                    setTimeout(() => balloon.remove(), 8000);
+                }, i * 500);
+            }
+        }
+        createBalloons();
+        setInterval(createBalloons, 8000);
+
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            
+            // Get screen dimensions minus button size
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            
+            // Generate random coordinates
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            // Apply positioning
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function celebrate() {
+            document.getElementById('quiz-ui').style.display = 'none';
+            document.getElementById('success').style.display = 'block';
+            
+            // Success "Explosion" of balloons
+            for(let i = 0; i < 5; i++) {
+                setTimeout(createBalloons, i * 300);
+            }
+        }
+    </script>
+</body>
+</html>
